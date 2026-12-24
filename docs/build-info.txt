@@ -1,0 +1,67 @@
+20261222-2
+----------
+- M: new ask M_KEY_CREATE (11): M makes a key of the size given and returns its handle; the
+  asker holds it and never has its bytes. Ordinary generator (xorshift) started from the
+  uptime count (the cycle counter) at the moment of the ask, plain random, not balanced.
+  Only 128 KiB (KEY_BYTES) is served for now, the one size M's scheme uses; other sizes
+  answer 0
+- docs/TODO.md (new): created keys made as the C# NuGet package makes them; other key sizes
+- harness: one more check (83; under QEMU 77 passed, 11 failed); the hypervisor's count of
+  what M holds is 7 items (was 6)
+- vCPC program: cn_key_create in its library, script command !k / !kN; vCPC check 13 uses it
+- tools: mutate.sh three more cases (20); soak.sh and run-qemu.sh expect 77 passed
+- docs: README.md, tools/README.md
+
+CNODE (Cyborg Node) - build info
+================================
+
+Build number: YYYYMMDD-N
+  YYYYMMDD is the date the archive was built, Australia/Sydney local time. N starts at 1 each
+  day and is incremented by 1 on EVERY build, whether or not that build was taken (applied).
+  The number counts builds, not releases. The vCPC inside cnode shows it with VER.
+
+Maintaining this file
+  - On every build, add a NEW entry at the TOP of the history below (newest first).
+  - The entry heading is the build number: today's date, with N one higher than
+    the highest N already used for today (1 if today has no entry yet).
+  - Under the heading, list that build's changes as dot points.
+  - Do not edit or delete older entries - they are the history.
+
+History (newest first)
+======================
+
+20261222-1
+----------
+- vCPC mode boots to the control vCPC (0) and N with no clients; the node ends when the
+  control vCPC ends; a control vCPC stopped for a fault is started again
+- NODE, a CyborgOS command (src/cyb/NODE.bas, NTC BASIC; tools/mkcyb.sh builds it, mksys.js
+  --add puts it on Z:): list, new, dup, like, go, kill, net. Served in the control vCPC;
+  refused cleanly in a client. It talks to the vCPC through Z80 port #CE
+- hypervisor: the node's asks (SYS_NODE) for the control vCPC only; a duplicate or like
+  version made from outside; ids that carry the line (1, 1.1L, 1.2C, 1.2C.1C; 63 characters;
+  a used number not given out again); an ended environment's keys let go in M (H_ENV_END)
+  and its RAM, page tables and place in the table used again; Esc twice brings the console
+  to the control vCPC
+- a vCPC looks at its own id each turn, so a duplicate made from outside knows it is one
+- removed: the vcpc+net word (the network is given with NODE NET or F11); the first vCPC's
+  two starting keys (a vCPC starts with none)
+- ENV_ID_BYTES 24 -> 64
+- tools: vcpctest.sh rewritten round the control vCPC (50 checks), vcpcmutate.sh (32 cases)
+- docs: README.md, tools/README.md, plan.md
+
+20261221-1
+----------
+- first build with a build number (the work before it is in docs/ANALYSIS.LOG)
+- vCPC mode ("vcpc" on the command line): CyborgOS runs in a vCPC as a ring 2 environment
+  (src/vcpc/, with its own C library in src/vcpc/cnode/); CyborgOS's files come from
+  build/sys.img (tools/mksys.js), read-only and shared; a vCPC's own files are in its RAM
+- hypervisor: the console (PC text screen, PC keyboard, serial line; F12 passes it to the
+  next vCPC), the clock, the timer interrupt (time slices; an idle machine halts), a vCPC's
+  calls, a full-copy duplicate (every key across: new H_ENV_CLONE in M) and a like version,
+  the RAM of an ended vCPC used again, the command line and module from the loader
+- N, first cut ("vcpc+net", or F11 at the console, gives a vCPC the network): ring 3 task
+  (src/n.c) behind segments and page tables, connections carried by the hypervisor, the
+  port list; no card and no stack yet
+- harness: one more check (82): what only a vCPC may ask is refused to other environments
+- tools: mksys.js, vcpc-boot.sh, vcpc-run.sh, vcpctest.sh (40 checks), vcpcmutate.sh (22 cases)
+- docs: plan.md, build-info.txt; README.md and tools/README.md brought up to date

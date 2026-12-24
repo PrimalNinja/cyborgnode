@@ -1,0 +1,121 @@
+
+============================================================
+ cnode - ring 0 hypervisor, ring 1 M., ring 2 environments
+============================================================
+ RAM 128 MiB; each vCPC 4263936 bytes; M image 15360 bytes; environment image 15188 bytes; everything else is M's.
+
+--- 1. the hypervisor, ring 0 ---
+  [PASS] 1. paging is on (CR0.PG) and read-only applies to every ring (CR0.WP)
+  [PASS] 1. own task segment is loaded (traps land on the hypervisor's stack, the gate on M's)
+  [PASS] 1. M and the environment image are in place; M's heap has no RAM yet
+
+--- environments, ring 2: 2. started with two keys, 3. with one of its own ---
+  [PASS] 1. 2 and 3 started; the hypervisor handed their keys (128 KiB each) to M and kept none
+  [PASS] 1. M's heap took its RAM from the pool as it filled
+  [PASS] 2. own RAM is exactly the vCPC size (64 KiB + 4 MiB + logic)
+  [PASS] 2. first and last byte of own RAM are usable
+  [PASS] 2. was started with two keys, which M names by handle
+  [PASS] 2. added a key of its own and got a handle; adding the same key again gives the same handle
+  [PASS] 2. stored three pieces of data, each under two key handles: 30 bytes, 5000 bytes, and one under the same key twice
+  [PASS] 2. retrieved all three naming only the data: M worked out which keys open each
+  [PASS] 2. a retrieve into too little room is refused and nothing is written
+  [PASS] 2. storing needs two handles of keys it holds: one handle, or a made-up handle, is refused
+  [PASS] 2. removed its own key: what was stored under it no longer comes back, and the handle is dead
+  [PASS] 2. added the same key back: what was stored under it comes back
+  [PASS] 2. had M make two keys of the size asked: two handles, two different keys, both its own, data stored under them comes back; a size M cannot use is refused
+  [PASS] 2. asked the hypervisor "duplicate me" and was told the duplicate is 2-2
+  [PASS] 2. asked the hypervisor for a new one of its type and was told its id is 4
+  [PASS] 2. sent three messages to a mailbox named by a GUID: two under its two starting keys, one without keys
+  [PASS] 2. a message needs two key handles or none: one handle is refused
+  [PASS] 2. a mailbox name can be anything: sent to two named in plain words
+  [PASS] 2. passed two keys through a mailbox, one in the clear and one under its two starting keys
+  [PASS] 2. nudged 2-2, 3 and 4: you have a message in this mailbox
+  [PASS] 2. nudging an environment that does not exist is refused
+  [PASS] 3. was started with one key of its own
+  [PASS] 3. was nudged by 2: you have a message in this mailbox
+  [PASS] 3. in that mailbox it can read the one message sent without keys, and neither of the two sent with keys
+  [PASS] 3. a key passed under two keys does not come to an environment that lacks them
+  [PASS] 3. knows the handle of 2's data but holds neither key: M gives it nothing
+  [PASS] 3. knows the handle of one of 2's keys but does not hold the key: it cannot store, send, pass or remove with it
+  [PASS] 3. M refuses a request block, and a transfer, at an address that would wrap round into M's own memory
+  [PASS] 3. the hypervisor refuses a call given an address outside this environment
+  [PASS] 3. the harness's damage call is refused to an ordinary environment
+  [PASS] 3. what only a vCPC may ask - the console, the clock, sleep, a full copy, a like version - is refused to it
+  [PASS] 2-2. was named 2-2 by the hypervisor
+  [PASS] 2-2. own RAM is exactly the vCPC size (64 KiB + 4 MiB + logic)
+  [PASS] 2-2. does not see 2's marker at the same address (separate RAM)
+  [PASS] 2-2. was given the two keys 2 was started with, and not the keys 2 added afterwards
+  [PASS] 2-2. was nudged by 2 twice: a message in one mailbox, then in another
+  [PASS] 2-2. read the three messages in 2's mailbox in order, the sealed ones with the keys it shares with 2, then nothing more
+  [PASS] 2-2. retrieved what 2 stored under the keys they share, 5000 bytes included
+  [PASS] 2-2. cannot retrieve what 2 stored under a key 2 added afterwards
+  [PASS] 2-2. received two keys through a mailbox, as handles: one passed in the clear, one passed under two keys
+  [PASS] 2-2. data stored under the passed keys now comes back, including what it could not retrieve before
+  [PASS] 2-2. replied to 2 through another mailbox and nudged it
+  [PASS] 4. is a new one of 2's type: its own id 4, the same size, fresh RAM
+  [PASS] 4. was started with two keys of its own, as many as 2 was
+  [PASS] 4. was nudged by 2 and read the note 2 left without keys
+  [PASS] 4. its keys are new, not 2's: it cannot retrieve 2's data
+  [PASS] 4. its own keys work: stored and retrieved its own data
+  [PASS] 2. was nudged by 2-2 and read its reply
+  [PASS] 2. own marker is intact after 2-2 wrote to the same address in its own RAM
+
+--- 1. checks what happened ---
+  [PASS] 1. 2 ran to completion
+  [PASS] 1. 3 ran to completion
+  [PASS] 1. 2-2 and 4 exist: 2-2's parent is 2, 4 has none
+  [PASS] 1. 2-2 and 4 ran to completion
+  [PASS] 1. the environments ran in ring 2
+  [PASS] 1. M ran in ring 1, entered through the gate
+  [PASS] 1. 2, 2-2, 3 and 4 each have their own page directory and their own RAM
+  [PASS] 1. same address, different contents: 2's and 2-2's markers are each in their own RAM
+  [PASS] 1. M's record of what each was started with: 2 two keys, 2-2 the same two, 4 two others
+  [PASS] 1. no environment's RAM holds any part of a key the hypervisor handed to M
+  [PASS] 1. on M's heap what was sent or stored under keys is not readable, and what was sent without keys is
+  [PASS] 1. M holds what the environments left: data, mailboxes, messages, and every key exactly once
+  [1.] M's heap: 2247624 bytes used, 2248704 bytes of RAM given to it so far
+
+--- environments that break a rule are stopped by 1 ---
+  [1.] stopped 5. : fault 13 at 0x004002F1
+  [PASS] 1. reading another environment's RAM is stopped (outside its segment)
+  [1.] stopped 6. : fault 13 at 0x0040039A
+  [PASS] 1. writing to hypervisor memory is stopped (outside its segment)
+  [1.] stopped 7. : fault 13 at 0x004002F1
+  [PASS] 1. reading M's own RAM is stopped (outside its segment)
+  [1.] stopped 8. : fault 13 at 0x004002F1
+  [PASS] 1. reading M's heap, where the keys and mailboxes are, is stopped (outside its segment)
+  [1.] stopped 9. : fault 13 at 0x0040039A
+  [PASS] 1. writing to M's heap is stopped (outside its segment)
+  [1.] stopped 10. : fault 13 at 0x00400348
+  [PASS] 1. running a privileged instruction is stopped
+  [1.] stopped 11. : fault 14 touching linear 0x90411000 at 0x004003E8
+  [PASS] 1. a vCPC-sized environment touching the first byte past its RAM is stopped (page fault there)
+  [1.] stopped 12. : fault 14 touching linear 0x50400000 at 0x00400320
+  [PASS] 1. writing to the shared code image is stopped (page fault there)
+  [1.] stopped 13. : fault 13 at 0x004003C2
+  [PASS] 1. reading a hardware port directly is stopped
+  [1.] stopped 14. : fault 13 at 0x00400370
+  [PASS] 1. loading M's data segment is stopped
+  [1.] stopped 15. : fault 13 at 0x00400414
+  [PASS] 1. entering M's code without the gate is stopped
+  [1.] stopped 16. : fault 14 inside M. while serving it, touching linear 0x8FF00000 at 0x001036C0
+  [PASS] 1. handing M an address with nothing behind it stops the caller (page fault inside M)
+
+--- after the violations ---
+  [PASS] 1. 2's RAM is untouched
+  [PASS] 1. M holds exactly what it held before: no data, mailbox or message appeared or went
+  [PASS] 17. M still serves: read 2's note and retrieved 2's first data with the keys 2 was started with
+  [17.] damage survey, stored bytes flipped one at a time: 350
+  [17.]   no longer opens under its keys (nothing returned): 171
+  [17.]   padding or same value (original data returned): 179
+  [17.]   changed data accepted as genuine: 0
+  [PASS] 17. no damaged byte ever yields changed data accepted as genuine
+  [PASS] 17. with every byte put back the data retrieves correctly again
+  [PASS] 1. the last environment ran to completion
+  [PASS] 1. every expected check ran (none skipped silently)
+
+============================================================
+ RESULTS: 83 passed, 0 failed
+ ALL TESTS PASSED
+============================================================
+CNODE_HALT

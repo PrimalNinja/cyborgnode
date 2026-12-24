@@ -1,0 +1,38 @@
+/* cnode - link the hypervisor at 1 MiB, Multiboot header first. */
+ENTRY(_start)
+
+SECTIONS
+{
+	. = 1M;
+
+	.text BLOCK(4K) : ALIGN(4K)
+	{
+		*(.multiboot)
+		*(.text*)
+	}
+
+	.rodata BLOCK(4K) : ALIGN(4K)
+	{
+		*(.rodata*)
+	}
+
+	.data BLOCK(4K) : ALIGN(4K)
+	{
+		*(.data*)
+	}
+
+	.bss BLOCK(4K) : ALIGN(4K)
+	{
+		*(COMMON)
+		*(.bss*)
+	}
+
+	g_byKernelEnd = .;
+
+	/DISCARD/ :
+	{
+		*(.eh_frame*)
+		*(.comment)
+		*(.note*)
+	}
+}

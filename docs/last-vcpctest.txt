@@ -1,0 +1,105 @@
+tools/vcpctest.sh bochs
+1 ok   boots: VER shows the build, DIR Z: finds the commands
+2 ok   PS lists the slots
+3 ok   HELP reads its text from Z:
+4 ok   a program runs in a slot and MEM shows its bank
+5 ok   PAUSE holds a slot and UNPAUSE lets it go on
+6 ok   DUMP writes a slot to a file and REVIVE brings it back in another slot
+7 ok   services talk through ports: RATS shows a decision from RAT and MODEL
+8 ok   GUI serves a window to GUIDEMO
+9 ok   the slot lists: a 3000 node list past 64K (QEMU)
+10 ok   the generative port: MIND serves GEN and GRU generates (QEMU)
+11 ok   SPEED measures the Z80
+12 ok   its own files: COPY, MKDIR, RENAME and ERA on A:
+13 ok   M holds no key for the control vCPC until it is given one or has M make one
+14 ok   it boots to the control vCPC and N, with no clients
+15 ok   NODE, the CyborgOS command: clients made, listed, the network given, one ended
+16 ok   NODE in a client is refused, and the client carries on with its next command
+17 ok   ids: 1, then 1.1C and 1.2L, then 1.1C.1C; a number that was used is not given out again
+18 ok   places and RAM are used again: 70 clients made and ended one after another (the table has 64 places)
+19 ok   the control vCPC cannot be duplicated, ended, given the network or have a like version
+20 ok   a client that works without a break is ended from the control vCPC
+21 ok   a duplicate made from the control vCPC: a full copy - files, slots as they stood, every key - with id 1.1C
+22 ok   "duplicate me", asked by a client: both carry on, the copy is 1.1C and has the key
+23 ok   "a like version of me", asked by a client: 1.1L, a fresh start with no key and no file of the first one's
+24 ok   time slices: a client that never gives up its turn does not hold the machine
+25 ok   an idle machine halts: the processor stops while every vCPC sleeps
+26 ok   a client writing to the vCPC program is stopped (page fault there)
+27 ok   a client writing to CyborgOS's files is stopped (page fault there)
+28 ok   a client reading the hypervisor is stopped (outside its segment)
+29 ok   a client reading M is stopped (outside its segment)
+30 ok   a client touching the byte after its own RAM is stopped (page fault there)
+31 ok   a client reading a hardware port is stopped
+32 ok   a client turning interrupts off is stopped
+33 ok   a client that has not been given the network has none
+34 ok   given the network: bytes go from the client through the hypervisor to N, and N's answer comes back
+35 ok   the network taken back: the client has none again
+36 ok   a duplicate has the network, a like version has not, and a connection is its opener's alone
+37 ok   N is served only its own calls, and a client is refused N's
+38 ok   N's port list: the one port on it can be written
+39 ok   N reading the hypervisor is stopped
+40 ok   N reading M is stopped
+41 ok   N reading an environment's RAM is stopped
+42 ok   N reading a hardware port that is not on its list is stopped
+43 ok   N turning interrupts off is stopped
+44 ok   N calling M's gate is stopped
+45 ok   N writing to its own code is stopped (page fault there)
+46 ok   the person at the console gives a client the network and takes it back (Control + \ on the serial line; QEMU)
+47 ok   the serial console: NODE typed at the control vCPC, the console to a client, Esc twice back, Control + T then Q ends the node (QEMU)
+48 ok   a single Esc still reaches the vCPC; an arrow key from a terminal is not taken for Esc twice (QEMU)
+49 ok   the control vCPC stopped for a fault is started again, and its client is still there (QEMU)
+50 ok   the PC keyboard and text screen: NODE typed, the console to a client, Esc twice back (QEMU)
+vcpctest (bochs): 50 passed - ALL PASS
+
+tools/vcpctest.sh qemu
+1 ok   boots: VER shows the build, DIR Z: finds the commands
+2 ok   PS lists the slots
+3 ok   HELP reads its text from Z:
+4 ok   a program runs in a slot and MEM shows its bank
+5 ok   PAUSE holds a slot and UNPAUSE lets it go on
+6 ok   DUMP writes a slot to a file and REVIVE brings it back in another slot
+7 ok   services talk through ports: RATS shows a decision from RAT and MODEL
+8 ok   GUI serves a window to GUIDEMO
+9 ok   the slot lists: a 3000 node list past 64K (QEMU)
+10 ok   the generative port: MIND serves GEN and GRU generates (QEMU)
+11 ok   SPEED measures the Z80
+12 ok   its own files: COPY, MKDIR, RENAME and ERA on A:
+13 ok   M holds no key for the control vCPC until it is given one or has M make one
+14 ok   it boots to the control vCPC and N, with no clients
+15 ok   NODE, the CyborgOS command: clients made, listed, the network given, one ended
+16 ok   NODE in a client is refused, and the client carries on with its next command
+17 ok   ids: 1, then 1.1C and 1.2L, then 1.1C.1C; a number that was used is not given out again
+18 ok   places and RAM are used again: 70 clients made and ended one after another (the table has 64 places)
+19 ok   the control vCPC cannot be duplicated, ended, given the network or have a like version
+20 ok   a client that works without a break is ended from the control vCPC
+21 ok   a duplicate made from the control vCPC: a full copy - files, slots as they stood, every key - with id 1.1C
+22 ok   "duplicate me", asked by a client: both carry on, the copy is 1.1C and has the key
+23 ok   "a like version of me", asked by a client: 1.1L, a fresh start with no key and no file of the first one's
+24 ok   time slices: a client that never gives up its turn does not hold the machine
+25 ok   an idle machine halts: the processor stops while every vCPC sleeps
+26 ok   a client writing to the vCPC program is stopped (page fault there)
+27 ok   a client writing to CyborgOS's files is stopped (page fault there)
+28 left out under QEMU (it does not check segment limits): a client reading the hypervisor is stopped (outside its segment)
+29 left out under QEMU (it does not check segment limits): a client reading M is stopped (outside its segment)
+30 ok   a client touching the byte after its own RAM is stopped (page fault there)
+31 ok   a client reading a hardware port is stopped
+32 ok   a client turning interrupts off is stopped
+33 ok   a client that has not been given the network has none
+34 ok   given the network: bytes go from the client through the hypervisor to N, and N's answer comes back
+35 ok   the network taken back: the client has none again
+36 ok   a duplicate has the network, a like version has not, and a connection is its opener's alone
+37 ok   N is served only its own calls, and a client is refused N's
+38 ok   N's port list: the one port on it can be written
+39 ok   N reading the hypervisor is stopped
+40 ok   N reading M is stopped
+41 ok   N reading an environment's RAM is stopped
+42 ok   N reading a hardware port that is not on its list is stopped
+43 ok   N turning interrupts off is stopped
+44 ok   N calling M's gate is stopped
+45 ok   N writing to its own code is stopped (page fault there)
+46 ok   the person at the console gives a client the network and takes it back (Control + \ on the serial line; QEMU)
+47 ok   the serial console: NODE typed at the control vCPC, the console to a client, Esc twice back, Control + T then Q ends the node (QEMU)
+48 ok   a single Esc still reaches the vCPC; an arrow key from a terminal is not taken for Esc twice (QEMU)
+49 ok   the control vCPC stopped for a fault is started again, and its client is still there (QEMU)
+50 ok   the PC keyboard and text screen: NODE typed, the console to a client, Esc twice back (QEMU)
+vcpctest (qemu): 48 passed - ALL PASS
