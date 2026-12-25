@@ -1,3 +1,13 @@
+20261225-1
+----------
+- docs only: README.md cut down to a front page (what it is, the four parts, what it does
+  today, build, run, checks, layout, where the documentation is). Its text moved, unchanged
+  but for two headings and one sentence, to docs/design.md (what each part does, the walls),
+  docs/checks.md (what the checks check), docs/choices.md (choices made, not done) and
+  docs/files.md (the file list). Nothing was deleted
+- docs/design.md: the harness check count in the boot paragraph corrected (82 -> 83)
+- no source change; build/kernel.elf differs only in the build number VER shows
+
 20261222-2
 ----------
 - M: new ask M_KEY_CREATE (11): M makes a key of the size given and returns its handle; the

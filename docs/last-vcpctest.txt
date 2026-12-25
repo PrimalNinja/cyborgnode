@@ -7,7 +7,28 @@ tools/vcpctest.sh bochs
 6 ok   DUMP writes a slot to a file and REVIVE brings it back in another slot
 7 ok   services talk through ports: RATS shows a decision from RAT and MODEL
 8 ok   GUI serves a window to GUIDEMO
-9 ok   the slot lists: a 3000 node list past 64K (QEMU)
+9 FAIL the slot lists: a 3000 node list past 64K (QEMU)
+     missing: LST ok
+     | c[?7l[2J[0mSeaBIOS (version 1.16.3-debian-1.16.3-2)
+     | Booting from ROM..
+     | ============================================================
+     |  cnode - ring 0 hypervisor, ring 1 M., ring 2 environments
+     | ============================================================
+     |  RAM 127 MiB; each vCPC 4263936 bytes; M image 15360 bytes; environment image 15188 bytes; everything else is M's.
+     |  vCPC mode: "--sys /sys --sys /sys/C --data /data --slots 4 --wait 45000 --script "run 2 lsttest 3000" --show 2"; CyborgOS's files 2755312 bytes; vCPC image 134560 bytes; each vCPC 16777216 bytes; clock 2103604 counts a millisecond
+     | === slot 2
+     | CyborgOS slot 2 of 4 - Control + 1-4, Control + ESC TOP, HELP
+     | 
+     | 2> RUN LSTTEST.CYB
+     | list 0001
+     | appended 3000
+     | sum ok (3000 nodes)
+     | deleted 10, count 2990
+     | sort ok
+     | 
+     | [H] timer ticks 4551, turns ended by the timer 4494, halts while every vCPC slept 57
+     | [H] the control vCPC has ended
+     | CNODE_HALT
 10 ok   the generative port: MIND serves GEN and GRU generates (QEMU)
 11 ok   SPEED measures the Z80
 12 ok   its own files: COPY, MKDIR, RENAME and ERA on A:
@@ -49,7 +70,7 @@ tools/vcpctest.sh bochs
 48 ok   a single Esc still reaches the vCPC; an arrow key from a terminal is not taken for Esc twice (QEMU)
 49 ok   the control vCPC stopped for a fault is started again, and its client is still there (QEMU)
 50 ok   the PC keyboard and text screen: NODE typed, the console to a client, Esc twice back (QEMU)
-vcpctest (bochs): 50 passed - ALL PASS
+vcpctest (bochs): 1 failed, 49 passed
 
 tools/vcpctest.sh qemu
 1 ok   boots: VER shows the build, DIR Z: finds the commands
@@ -57,7 +78,33 @@ tools/vcpctest.sh qemu
 3 ok   HELP reads its text from Z:
 4 ok   a program runs in a slot and MEM shows its bank
 5 ok   PAUSE holds a slot and UNPAUSE lets it go on
-6 ok   DUMP writes a slot to a file and REVIVE brings it back in another slot
+6 FAIL DUMP writes a slot to a file and REVIVE brings it back in another slot
+     slot 3: --- slot 3:  / --- slot 3:  / --- slot 3: 
+     | === slot 1 (front)
+     | CyborgOS slot 1 of 4 - Control + 1-4, Control + ESC TOP, HELP
+     | 
+     | 1> run 2 ticker
+     | TICKER.CYB runs in slot 2
+     | 1> dump 2 t.dmp
+     | slot 2 (TICKER.CYB) dumped to T.DMP - it goes on
+     | 
+     | [DUMP.CYB ended]
+     | 1> revive 3 t.dmp
+     | slot 3 (TICKER.CYB) revived, paused - UNPAUSE 3 and it goes on
+     | 
+     | [REVIVE.CYB ended]
+     | 1> ps
+     |   1 * PS.CYB
+     |   2   TICKER.CYB
+     |   3   TICKER.CYB (paused)
+     |   4   -
+     | 
+     | [PS.CYB ended]
+     | 1> unpaus
+     | 
+     | [H] timer ticks 960, turns ended by the timer 910, halts while every vCPC slept 50
+     | [H] the control vCPC has ended
+     | CNODE_HALT
 7 ok   services talk through ports: RATS shows a decision from RAT and MODEL
 8 ok   GUI serves a window to GUIDEMO
 9 ok   the slot lists: a 3000 node list past 64K (QEMU)
@@ -102,4 +149,7 @@ tools/vcpctest.sh qemu
 48 ok   a single Esc still reaches the vCPC; an arrow key from a terminal is not taken for Esc twice (QEMU)
 49 ok   the control vCPC stopped for a fault is started again, and its client is still there (QEMU)
 50 ok   the PC keyboard and text screen: NODE typed, the console to a client, Esc twice back (QEMU)
-vcpctest (qemu): 48 passed - ALL PASS
+vcpctest (qemu): 1 failed, 47 passed
+
+checks 6 and 9 run again three times each under QEMU (tools/vcpctest.sh qemu 6 6, tools/vcpctest.sh qemu 9 9): 6 ok, ok, ok; 9 ok, FAIL, ok
+the same on build 20261222-2 on the same machine: 6 ok, FAIL, ok; 9 FAIL, ok, ok

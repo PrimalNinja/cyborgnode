@@ -145,7 +145,7 @@ Anything after that is the control vCPC's command line, in place of
 
 What it does: the vCPC checks. Each of the 50 is one boot in vCPC mode with a script typed
 into the control vCPC, and what the serial console then holds is looked at (for the last
-check, the PC's text screen, read out of QEMU's memory). README.md lists what each checks.
+check, the PC's text screen, read out of QEMU's memory). `docs/checks.md` lists what each checks.
 
 A vCPC prints only while it has the console. So a script makes a client with a script of
 its own, passes the console to it, the client waits for the console, prints and ends, and
